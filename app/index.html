@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f7f2">
+  <meta name="description" content="掃除・交換・点検の予定と、前回の記録をまとめる家の手入れ帖。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>手入れ帖 — 家の手入れの予定と記録</title>
+  <link rel="icon" href="./assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <aside class="sidebar" aria-label="手入れ帖">
+    <a class="brand" href="#schedule" aria-label="手入れ帖、予定へ">
+      <span class="brand-mark"><span class="icon i-brand" aria-hidden="true"></span></span>
+      <span>手入れ帖<small>家のメンテナンスノート</small></span>
+    </a>
+    <nav class="nav" aria-label="メインメニュー">
+      <a href="#schedule" data-nav="schedule"><span class="icon i-calendar" aria-hidden="true"></span>予定</a>
+      <a href="#places" data-nav="places"><span class="icon i-home" aria-hidden="true"></span>場所別</a>
+      <a href="#history" data-nav="history"><span class="icon i-clock" aria-hidden="true"></span>履歴</a>
+      <a class="nav-data" href="#data" data-nav="data"><span class="icon i-settings" aria-hidden="true"></span>データ管理</a>
+    </nav>
+    <div class="local-note"><span class="icon i-shield" aria-hidden="true"></span><span id="save-label">この端末に保存</span></div>
+  </aside>
+  <main id="main" tabindex="-1">
+    <div class="topline">
+      <div class="top-date"><span class="icon i-calendar" aria-hidden="true"></span><time id="today-label"></time></div>
+      <button class="button primary top-add" type="button" data-action="add"><span class="icon i-plus" aria-hidden="true"></span>手入れを追加</button>
+    </div>
+    <div id="storage-error" class="storage-error" role="alert" hidden></div>
+    <div id="view"></div>
+    <noscript><p class="storage-error">手入れ帖を使うにはブラウザで JavaScript を有効にしてください。</p></noscript>
+    <footer class="footer"><span>手入れ帖</span><a href="#data">保存とバックアップ</a></footer>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
+  <div id="announcement" class="sr-only" role="status"></div>
+  <div class="toast" id="toast" hidden>
+    <span class="icon i-check" aria-hidden="true"></span><div id="toast-message"></div>
+    <button class="icon-button" type="button" data-action="close-toast" aria-label="通知を閉じる"><span class="icon i-close" aria-hidden="true"></span></button>
+  </div>
+</body>
+</html>
