@@ -141,5 +141,5 @@
 @media (max-width: 400px) {
   .mono-world-city-arrow { display: none; }
   .mono-world-globe-legend { left: 4px; padding-inline: 3px; font-size: 9px; }
-  .mono-world-globe-controls { right: 5px; }
+  .mono-world-globe-controls { top: 7px; right: 6px; bottom: auto; }
 }

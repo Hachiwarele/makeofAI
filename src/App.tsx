@@ -1,5 +1,5 @@
 import { ArrowLeft, Check, CornerDownLeft, Ellipsis, Search, Timer, X } from 'lucide-react';
-import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { appIds, apps, defaultPreferences, home, settings } from './config';
@@ -187,7 +187,7 @@ export default function App() {
     };
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const media = matchMedia('(prefers-color-scheme: dark)');
     const apply = () => {
       const effective = prefs.theme === 'system' ? (media.matches ? 'dark' : 'light') : prefs.theme;

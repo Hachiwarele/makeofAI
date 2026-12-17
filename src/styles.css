@@ -75,7 +75,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--bg); scrollbar-gutter: stable; }
+html { background: var(--bg); color: var(--text); scrollbar-gutter: stable; }
 body { margin: 0; font: 14px/1.6 var(--font-sans); background: var(--bg); color: var(--text); -webkit-text-size-adjust: 100%; }
 :root[data-theme="glass"] body {
   background-image: radial-gradient(ellipse at 75% 1%, #4f6474 0%, transparent 47%),
@@ -129,6 +129,12 @@ input[type="checkbox"] { width: 18px; height: 18px; }
 .inline-error { color: var(--danger); line-height: 1.5; }
 
 .mono-shell { padding-left: var(--rail-size); }
+.mono-header, .desktop-rail, .mobile-dock, .stage, .app-view,
+.workspace-heading h1, .wordmark, .widgets h2, .widgets h3, .home-section-heading h2 {
+  color: var(--text);
+}
+.nav-link span { color: var(--muted); }
+.nav-link[aria-current="page"] span { color: var(--accent); }
 .desktop-rail {
   position: fixed; inset: 0 auto 0 0; width: var(--rail-size); display: flex; flex-direction: column;
   z-index: 5; background: var(--rail-bg); border-right: 1px solid var(--line); padding: 16px 8px 8px;
@@ -241,7 +247,7 @@ input[type="checkbox"] { width: 18px; height: 18px; }
 .dial-signature { fill: #b6b8bd; font: 680 11px var(--font-display); letter-spacing: .24em; }
 .dial-day { fill: #d1d4d6; font: 645 12px var(--font-display); }
 
-.widgets { min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
+.widgets { color: var(--text); min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
 :root[data-theme="glass"] .widgets { -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
 .widgets-bar, .widget-heading, .home-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .widgets-bar { padding: 0 14px 0 16px; border-bottom: 1px solid var(--line); min-height: 47px; }
@@ -286,7 +292,7 @@ input[type="checkbox"] { width: 18px; height: 18px; }
 :root[data-theme="light"] .launcher-tile[data-tint="sage"] .launcher-icon { color: #3c6253; }
 :root[data-theme="mono"] .launcher-icon { filter: grayscale(1); }
 .launcher-label { display: grid; gap: 3px; min-width: 0; }
-.launcher-label strong { font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.launcher-label strong { color: var(--text); font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
 .launcher-label small { color: var(--muted); font: 500 11px/1.2 var(--font-display); letter-spacing: .025em; }
 .launcher-arrow { color: var(--muted); opacity: .72; transition: transform .2s, opacity .2s; }
 .order-actions { min-height: 44px; display: flex; padding-inline: 8px; justify-content: flex-end; gap: 3px; }
@@ -465,6 +471,6 @@ input[type="checkbox"] { width: 18px; height: 18px; }
   .launcher-arrow { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .01ms !important; }
 }

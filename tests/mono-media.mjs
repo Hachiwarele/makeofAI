@@ -50,8 +50,8 @@ async function capture() {
     await rest(page, 500);
     await page.locator('.launcher-tile[href="#/world"]').click();
     await heading(page, '世界時計').waitFor();
-    const canvas = page.locator('canvas').first();
-    await canvas.waitFor();
+    const canvas = page.locator('.mono-world-surface');
+    await canvas.locator('canvas').waitFor();
     await rest(page, 650);
     const globe = await canvas.boundingBox();
     if (!globe) throw new Error('The interactive globe must be visible');
@@ -120,7 +120,11 @@ async function measure() {
     await heading(page, '世界時計').waitFor();
     await page.locator('canvas').first().waitFor();
     await rest(page, 350);
-    const frames = await page.evaluate(() => new Promise((resolve) => {
+    const surface = page.locator('.mono-world-surface');
+    const globe = await surface.boundingBox();
+    if (!globe) throw new Error('Missing globe interaction area');
+    const renderer = await surface.getAttribute('data-renderer');
+    const framesPending = page.evaluate(() => new Promise((resolve) => {
       const deltas = [];
       let previous;
       function step(now) {
@@ -137,7 +141,17 @@ async function measure() {
       }
       requestAnimationFrame(step);
     }));
-    const report = { source: base.href, profile: 'iPhone 13 emulation', network, frames };
+    const initialX = globe.x + globe.width * .31;
+    const initialY = globe.y + globe.height * .42;
+    await page.mouse.move(initialX, initialY);
+    await page.mouse.down();
+    for (let index = 1; index <= 35; index++) {
+      await page.mouse.move(initialX + index * globe.width / 115, initialY + Math.sin(index * .11) * 17);
+      await rest(page, 14);
+    }
+    await page.mouse.up();
+    const frames = await framesPending;
+    const report = { source: base.href, profile: 'iPhone 13 emulation', renderer, network, frames };
     await writeFile(join(target, 'mono-performance.json'), JSON.stringify(report, null, 2) + '\n');
     console.log(JSON.stringify(report));
   } finally {

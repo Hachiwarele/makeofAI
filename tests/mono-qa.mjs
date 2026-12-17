@@ -225,10 +225,10 @@ async function converter(page) {
 
 async function world(page) {
   await route(page, 'world');
-  const canvas = page.locator('canvas').first();
-  await canvas.waitFor();
-  const rect = await canvas.boundingBox();
-  assert.ok(rect && rect.width > 100 && rect.height > 100, 'globe area size');
+  const surface = page.locator('.mono-world-surface');
+  await surface.locator('canvas').waitFor();
+  const rect = await surface.boundingBox();
+  assert.ok(rect && rect.width > 100 && rect.height > 100, 'globe interaction area size');
   await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
   await page.mouse.down();
   await page.mouse.move(rect.x + rect.width / 2 + 42, rect.y + rect.height / 2 - 15, { steps: 8 });
@@ -412,6 +412,86 @@ async function workflows() {
   }
 }
 
+async function quality() {
+  const fallback = await makeContext({ reducedMotion: 'reduce' });
+  try {
+    await fallback.addInitScript(() => {
+      const getContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+        return type.startsWith('webgl') ? null : getContext.call(this, type, ...args);
+      };
+    });
+    const page = await fallback.newPage();
+    const gpuRequests = [];
+    page.on('request', (request) => { if (request.url().includes('globe-webgl-')) gpuRequests.push(request.url()); });
+    await route(page, 'world');
+    const surface = page.locator('.mono-world-surface[data-renderer="canvas"]');
+    const canvas = surface.locator('canvas');
+    await canvas.waitFor();
+    await page.waitForFunction(() => {
+      const stage = document.querySelector('.mono-world-surface canvas');
+      if (!(stage instanceof HTMLCanvasElement)) return false;
+      return Boolean(stage.getContext('2d')?.getImageData(stage.width / 2, stage.height / 2, 1, 1).data[3]);
+    });
+    const before = await canvas.evaluate((element) => element.toDataURL());
+    await surface.press('ArrowRight');
+    await page.waitForFunction((value) => document.querySelector('.mono-world-surface canvas')?.toDataURL() !== value, before);
+    assert.deepEqual(gpuRequests, [], 'Canvas does not download the GPU renderer');
+
+    await route(page, 'home');
+    const stage = page.locator('.stage-content');
+    const animation = await stage.evaluate((element) => parseFloat(getComputedStyle(element).animationDuration));
+    assert.ok(animation <= .001, 'reduced motion applies to the route transition');
+    await page.setViewportSize({ width: 740, height: 390 });
+    const size = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+    assert.ok(size[0] <= size[1], 'no landscape overflow');
+    await btn(page, 'カスタマイズ').click();
+    await main(page).getByRole('heading', { name: '設定', level: 1 }).waitFor();
+    for (const [theme, id] of [['ライト', 'light'], ['ガラス', 'glass'], ['モノクロ', 'mono']]) {
+      await btn(page, theme).click();
+      await page.waitForFunction((value) => document.documentElement.dataset.theme === value, id);
+      await route(page, 'home');
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      await page.evaluate(axe.source);
+      const violations = await page.evaluate(() => window.axe.run(document, {
+        runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
+      }).then((result) => result.violations.map((item) => [item.id, item.nodes.map((node) => node.target)])));
+      assert.deepEqual(violations, [], theme + ' home accessibility');
+      await route(page, 'settings');
+    }
+  } finally {
+    await fallback.close();
+  }
+
+  const recovery = await makeContext();
+  try {
+    const broken = { format: 'mono-workspace', version: 1, revision: 1, data: { timers: { timers: 123 } } };
+    await recovery.addInitScript((input) => {
+      if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+      const key = 'mono-workspace:v1:' + new URL('./', location.href).pathname;
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, JSON.stringify(input));
+    }, broken);
+    const page = await recovery.newPage();
+    await route(page, 'home');
+    await route(page, 'settings');
+    await page.getByText('保存データの確認が必要です').waitFor();
+    const raw = page.waitForEvent('download');
+    await btn(page, '読み込めなかったデータを保存').click();
+    const rawDownload = await raw;
+    assert.deepEqual(JSON.parse(await readFile(await rawDownload.path(), 'utf8')), broken);
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'empty.json', mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ ...broken, data: {} })),
+    });
+    await btn(page, '置き換えて復元').click();
+    await route(page, 'timer');
+    await btn(page, 'タイマーを追加').click();
+    assert.ok(await page.locator('.time-queue-row').count());
+  } finally {
+    await recovery.close();
+  }
+}
+
 function contentType(name) {
   const extension = name.split('.').at(-1);
   const names = {
@@ -471,6 +551,7 @@ async function offline() {
 try {
   if (categories.includes('layout')) await layout();
   if (categories.includes('workflows')) await workflows();
+  if (categories.includes('quality')) await check('Canvas fallback, themes, orientation, and damaged data recovery', quality);
   if (categories.includes('storage')) await check('two-tab synchronization and IndexedDB quota fallback', storage);
   if (categories.includes('offline')) await check('PWA subpath and offline reload', offline);
   await check('browser errors', async () => assert.deepEqual([...new Set(consoleErrors)], []));
