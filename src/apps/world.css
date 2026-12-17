@@ -1,0 +1,145 @@
+.mono-world { min-width: 0; }
+.mono-world-header { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 25px; }
+.mono-world-header .btn { flex: 0 0 auto; }
+.mono-world-stage {
+  display: grid;
+  grid-template-columns: minmax(235px, 35%) minmax(0, 1fr);
+  min-height: 386px;
+  border: 1px solid var(--line, #383a3a);
+  background: #151c1c;
+  color: #e8ebe2;
+  overflow: hidden;
+}
+.mono-world-observation {
+  display: grid;
+  align-content: center;
+  gap: 17px;
+  position: relative;
+  padding: 23px clamp(16px, 2.75vw, 36px);
+  border-right: 1px solid #63706653;
+}
+.mono-world-face-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.mono-world-coordinate, .mono-world-day-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #bbc6bb;
+  font: 10px var(--font-mono, monospace);
+  white-space: nowrap;
+}
+.mono-world-coordinate i { width: 5px; height: 5px; background: #ff8059; border-radius: 50%; }
+.mono-world-day-tag { color: #dbe2d8; }
+.mono-world-day-tag svg { color: #ff986d; }
+.mono-world-readout { min-width: 0; }
+.mono-world-readout h2 { font-size: clamp(18px, 3vw, 28px); line-height: 1.2; font-weight: 580; margin: 0 0 7px; letter-spacing: -.036em; overflow-wrap: anywhere; }
+.mono-world-digital { display: flex; align-items: baseline; gap: 7px; white-space: nowrap; }
+.mono-world-digital time {
+  color: #edf0e7;
+  font: 520 clamp(29px, 5.3vw, 69px)/1 var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  letter-spacing: -.095em;
+}
+.mono-world-seconds { color: #ff946b; font: 500 clamp(11px, 1.7vw, 18px) var(--font-mono, monospace); font-variant-numeric: tabular-nums; }
+.mono-world-readout p { display: flex; flex-wrap: wrap; gap: 5px 12px; margin: 9px 0 0; color: #bbc6bb; font: 11px/1.55 var(--font-mono, monospace); }
+.mono-world-readout .btn { margin-top: 14px; }
+.mono-world-analog { width: clamp(103px, 12vw, 132px); color: #dfe6d9; }
+.mono-world-dial-edge { stroke: #667467; stroke-width: .7; fill: #141b1a; }
+.mono-world-small-tick { stroke: #78877c; stroke-width: .65; }
+.mono-world-big-tick { stroke: #d5e1d1; stroke-width: 1.25; }
+.mono-world-analog text { fill: #acb9ae; font-size: 5.7px; letter-spacing: -.4px; font-family: var(--font-mono, monospace); }
+.mono-world-hour, .mono-world-minute { stroke: #e8e8d9; stroke-width: 2; stroke-linecap: round; }
+.mono-world-minute { stroke-width: 1.45; }
+.mono-world-second { stroke: #ff946b; stroke-width: .65; }
+.mono-world-center-day { fill: #ff946b; }
+.mono-world-center-night { fill: #c6d6c8; }
+.mono-world-globe {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  min-height: clamp(325px, 33vw, 445px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at center, #2c3a33 0%, #1c2623 58%, #141c1a 100%);
+}
+.mono-world-globe::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  z-index: -1;
+  background:
+    linear-gradient(#778b7519 1px, transparent 1px),
+    linear-gradient(90deg, #778b7519 1px, transparent 1px);
+  background-position: center;
+  background-size: 29px 29px;
+  mask-image: radial-gradient(ellipse at center, #000 30%, #0003 97%);
+}
+.mono-world-surface { position: absolute; inset: 0; cursor: grab; touch-action: none; }
+.mono-world-surface:focus-visible { outline-offset: -3px; }
+.mono-world-surface.is-dragging { cursor: grabbing; }
+.mono-world-surface canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
+.mono-world-orbit { position: absolute; inset: 9% 3%; margin: auto; width: fit-content; aspect-ratio: 1; height: 90%; border: 1px dashed #859d873f; border-radius: 50%; z-index: -1; pointer-events: none; }
+.mono-world-globe-legend { position: absolute; left: 13px; bottom: 16px; color: #cbdbcf; background: #141e1be7; padding: 3px 6px; pointer-events: none; font-size: 10px; }
+.mono-world-globe-controls { position: absolute; display: flex; align-items: center; bottom: 9px; right: 9px; background: #17201ff2; border: 1px solid #415548; border-radius: 5px; }
+.mono-world-globe-controls .mono-world-icon { color: #dbe2d8; }
+.mono-world-globe-controls .mono-world-icon:hover { color: #ff986d; }
+.mono-world-globe-controls .mono-world-icon:disabled { color: #84978b; cursor: default; }
+.mono-world-globe-loading { min-height: 325px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 13px; color: #bbc6bb; }
+.mono-world-cities-title { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 23px 0 12px; border-bottom: 1px solid var(--line, #383a3a); }
+.mono-world-cities-title h2 { font-size: 15px; margin: 0; }
+.mono-world-cities-title span { color: var(--muted, #aeb4ad); font: 11px var(--font-mono, monospace); }
+.mono-world-cities { list-style: none; padding: 0; margin: 0; }
+.mono-world-cities li { display: flex; align-items: center; gap: 1px; border-bottom: 1px solid var(--line, #383a3a); }
+.mono-world-city, .mono-world-icon { display: inline-flex; align-items: center; border: 1px solid transparent; background: transparent; color: var(--text, #e8ebe2); min-height: 44px; }
+.mono-world-icon { justify-content: center; width: 44px; flex: 0 0 44px; padding: 0; border-radius: 5px; }
+.mono-world-icon:hover { border-color: var(--line, #383a3a); background: color-mix(in srgb, var(--text, #e8ebe2) 5%, transparent); }
+.mono-world-city {
+  flex: 1;
+  justify-content: start;
+  text-align: left;
+  gap: clamp(7px, 1.1vw, 14px);
+  min-width: 0;
+  padding: 9px 2px 9px 7px;
+  border-left: 2px solid transparent;
+}
+.mono-world-city[aria-pressed="true"] { border-left-color: var(--accent, #ff8059); background: color-mix(in srgb, var(--accent, #ff8059) 6%, transparent); }
+.mono-world-city:hover { background: color-mix(in srgb, var(--text, #e8ebe2) 6%, transparent); }
+.mono-world-city-icon { color: var(--muted, #aeb4ad); }
+.mono-world-city-name { flex: 1 1 auto; min-width: 0; }
+.mono-world-city-name strong, .mono-world-city-name small { display: block; overflow-wrap: anywhere; }
+.mono-world-city-name strong { font-size: 13px; }
+.mono-world-city-name small { color: var(--muted, #aeb4ad); font-size: 11px; margin-top: 3px; }
+.mono-world-city-offset, .mono-world-city-day { color: var(--muted, #aeb4ad); font: 10px var(--font-mono, monospace); overflow-wrap: anywhere; }
+.mono-world-city-day { white-space: nowrap; }
+.mono-world-city time { font: 550 clamp(16px, 2.3vw, 21px) var(--font-mono, monospace); letter-spacing: -.035em; white-space: nowrap; }
+.mono-world-city-arrow, .mono-world-remove { color: var(--muted, #aeb4ad); }
+.mono-world-empty { color: var(--muted, #aeb4ad); font-size: 13px; padding: 14px 0; }
+.mono-world-search { color: var(--text, #e8ebe2); background: var(--bg, #151515); width: min(calc(100vw - 24px), 470px); padding: 19px; max-height: 88dvh; border: 1px solid var(--line, #383a3a); border-radius: 9px; overscroll-behavior: contain; }
+.mono-world-search::backdrop { background: #000a; }
+.mono-world-search header { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+.mono-world-search h2 { margin: 2px 0 15px; font-size: 22px; }
+.mono-world-search-field { position: relative; display: flex; align-items: center; }
+.mono-world-search-field svg { position: absolute; left: 11px; color: var(--muted, #aeb4ad); }
+.mono-world-search-field input { width: 100%; min-height: 44px; font-size: 16px; padding-inline-start: 34px; }
+.mono-world-search-count { margin: 10px 0 5px; color: var(--muted, #aeb4ad); font-size: 11px; }
+.mono-world-search-results { margin: 0; padding: 0; list-style: none; overflow-y: auto; max-height: min(53dvh, 370px); }
+.mono-world-search-results button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 7px 5px; min-height: 51px; color: inherit; text-align: left; background: transparent; border: 0; border-bottom: 1px solid var(--line, #383a3a); }
+.mono-world-search-results button:hover { color: var(--accent, #ff8059); }
+.mono-world-search-results strong, .mono-world-search-results small { display: block; }
+.mono-world-search-results strong { font-size: 13px; }
+.mono-world-search-results small { color: var(--muted, #aeb4ad); font-size: 11px; }
+@media (max-width: 760px) {
+  .mono-world-stage { grid-template-columns: minmax(0, 1fr); }
+  .mono-world-observation { grid-template-columns: minmax(0, 1fr) auto; gap: 7px 14px; border-right: 0; border-bottom: 1px solid #63706653; }
+  .mono-world-face-head { grid-column: 1 / -1; }
+  .mono-world-readout { align-self: center; }
+  .mono-world-digital time { font-size: clamp(36px, 8vw, 65px); }
+  .mono-world-globe { min-height: clamp(270px, 77vw, 400px); }
+  .mono-world-globe-loading { min-height: 250px; }
+  .mono-world-orbit { width: 77%; height: auto; }
+}
+@media (max-width: 400px) {
+  .mono-world-city-arrow { display: none; }
+  .mono-world-globe-legend { left: 4px; padding-inline: 3px; font-size: 9px; }
+  .mono-world-globe-controls { right: 5px; }
+}

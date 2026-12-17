@@ -1,0 +1,30 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+export default defineConfig({
+  base: './',
+  plugins: [
+    react(),
+    {
+      name: 'mono-offline',
+      apply: 'build',
+      closeBundle() {
+        const out = resolve('dist');
+        const files = readdirSync(out, { recursive: true, withFileTypes: true })
+          .filter((file) => file.isFile() && file.name !== 'sw.js')
+          .map((file) => resolve(file.parentPath, file.name).slice(out.length + 1).split('\\').join('/'))
+          .sort();
+        const hash = createHash('sha256');
+        for (const file of files) hash.update(file).update(readFileSync(resolve(out, file)));
+        const worker = readFileSync('scripts/mono-worker.js', 'utf8');
+        hash.update(worker);
+        writeFileSync(resolve(out, 'sw.js'), worker.replace('__MONO_REVISION__', hash.digest('hex').slice(0, 16))
+          .replace('/* __MONO_FILES__ */', files.map((file) => JSON.stringify(file)).join(', ')));
+      },
+    },
+  ],
+  build: { target: 'es2022', cssTarget: 'safari16', chunkSizeWarningLimit: 560 },
+});
