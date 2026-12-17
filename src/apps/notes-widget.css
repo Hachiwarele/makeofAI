@@ -1,0 +1,26 @@
+.notes-widget ul { margin: 0; padding: 0; list-style: none; }
+.notes-widget li + li { border-block-start: 1px solid var(--line, #343740); }
+.notes-widget button {
+  width: 100%;
+  min-height: 44px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: start;
+}
+.notes-widget button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.notes-widget button svg { color: var(--muted, #a1a4aa); }
+.notes-widget button.notes-widget-empty { color: var(--muted, #a1a4aa); }
+
+@media (hover: hover) {
+  .notes-widget button:hover span { text-decoration: underline; text-underline-offset: 3px; }
+}

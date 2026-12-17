@@ -1,0 +1,36 @@
+{
+  "name": "mono-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "start": "vite preview",
+    "prepare:pages": "npm run build && node scripts/prepare-pages.mjs",
+    "test": "node --test --test-isolation=none tests/mono-*.test.mjs",
+    "test:browser": "node tests/mono-qa.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/space-grotesk": "5.3.1",
+    "decimal.js": "10.6.0",
+    "lucide-react": "1.93.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "axe-core": "4.11.1",
+    "playwright": "1.57.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.4"
+  }
+}
