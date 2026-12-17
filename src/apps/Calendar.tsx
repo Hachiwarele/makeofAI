@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
-import { ArrowDownRight, CalendarDays, ChevronLeft, ChevronRight, Clock3, Plus, Timer, Trash2, X } from 'lucide-react';
-import { notify, readStored, requestTimer, useStored } from '../state';
+import { CalendarDays, ChevronLeft, ChevronRight, Clock3, Plus, Timer, Trash2, X } from 'lucide-react';
+import { notify, readStored, requestTimer } from '../state';
 import { MAX_DURATION } from './time-model';
 import {
   CALENDAR_KEY, DATE_MAX, DATE_MIN, calendarColors, calendarDateLabel, eventStartMs,
-  eventTimeForDay, getTodayEvents, isCalendarEvent, isCalendarState, localDateKey, monthStart,
+  eventTimeForDay, isCalendarEvent, isCalendarState, localDateKey, monthStart,
   occurrenceTimeLabel, occurrencesForRange, plusDays, plusMonths, repeatLabels, weekStart,
 } from './calendar-model';
 import type { CalendarColor, CalendarEvent, Occurrence, RepeatRule } from './calendar-model';
 import './calendar.css';
+import './calendar-colors.css';
 
-const emptyEvents: CalendarEvent[] = [];
+import { emptyEvents, useEvents, useToday } from './calendar-state';
 const weekdays = ['月', '火', '水', '木', '金', '土', '日'];
 const modes = [['month', '月'], ['week', '週'], ['day', '日']] as const;
 type CalendarMode = (typeof modes)[number][0];
@@ -23,41 +24,6 @@ function defaultDraft(day: string): Draft {
     title: '', startDate: day, endDate: day, startTime: '09:00', endTime: '10:00',
     allDay: false, repeat: 'none', repeatUntil: '', color: 'orange', note: '',
   };
-}
-
-function useToday() {
-  const [today, setToday] = useState(localDateKey);
-  useEffect(() => {
-    const update = () => setToday(localDateKey());
-    const interval = window.setInterval(update, 30_000);
-    document.addEventListener('visibilitychange', update);
-    return () => {
-      window.clearInterval(interval);
-      document.removeEventListener('visibilitychange', update);
-    };
-  }, []);
-  return today;
-}
-
-function useEvents() {
-  const [stored, setStored] = useStored<CalendarEvent[]>(CALENDAR_KEY, emptyEvents);
-  const validated = useMemo(() => isCalendarState(stored) ? stored : emptyEvents, [stored]);
-  return [validated, setStored] as const;
-}
-
-export function CalendarWidget({ onOpen }: { onOpen?: () => void }) {
-  const [events] = useEvents();
-  const today = useToday();
-  const rows = useMemo(() => getTodayEvents(events, today), [events, today]);
-  return <div className="mono-cal-widget">
-    {rows.length ? <ul>{rows.slice(0, 3).map((row) => <li key={row.event.id + row.startDate}>
-      <span className={'mono-cal-dot cal-color-' + row.event.color} aria-hidden="true" />
-      <span className="mono-cal-widget-title">{row.event.title}</span>
-      <time>{row.event.allDay ? '終日' : eventTimeForDay(row, today)}</time>
-    </li>)}</ul> : <p>今日の予定はありません</p>}
-    {rows.length > 3 && <small>ほか {rows.length - 3} 件</small>}
-    {onOpen && <button className="mono-cal-widget-link" type="button" onClick={onOpen}>カレンダーを開く <ArrowDownRight size={14} /></button>}
-  </div>;
 }
 
 function displayRange(mode: CalendarMode, day: string): [string, string] {
@@ -166,7 +132,7 @@ function CalendarEditor({
       </div>}
       <div className="mono-cal-field-row">
         <label className="mono-cal-field">繰り返し
-          <select value={draft.repeat} onChange={(event) => {
+          <select aria-label="繰り返し" value={draft.repeat} onChange={(event) => {
             const repeat = event.target.value as RepeatRule;
             onChange({ ...draft, repeat, repeatUntil: repeat === 'none' ? '' : draft.repeatUntil });
           }}>{Object.entries(repeatLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>

@@ -1,0 +1,6 @@
+.cal-color-orange { --event-color: #ff8059; }
+.cal-color-mint { --event-color: #82cbb6; }
+.cal-color-blue { --event-color: #89affe; }
+.cal-color-purple { --event-color: #c4a5f9; }
+.cal-color-gold { --event-color: #e8c77a; }
+.mono-cal-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--event-color); flex: 0 0 auto; }

@@ -9,8 +9,8 @@ import { Instrument } from './ClockFace';
 import { useStored } from './state';
 
 import { TimerWidget } from './apps/time-services';
-const CalendarWidget = lazy(() => import('./apps/Calendar').then(({ CalendarWidget }) => ({ default: CalendarWidget })));
-const NotesWidget = lazy(() => import('./apps/Notes').then(({ NotesWidget }) => ({ default: NotesWidget })));
+const CalendarWidget = lazy(() => import('./apps/CalendarWidget'));
+const NotesWidget = lazy(() => import('./apps/NotesWidget'));
 const widgetRoutes = { timers: 'timer', calendar: 'calendar', notes: 'notes' } as const;
 const dateFormat = new Intl.DateTimeFormat('ja-JP', { dateStyle: 'full' });
 
@@ -18,7 +18,7 @@ type Go = (route: Route, source?: HTMLElement) => void;
 
 function WidgetContent({ kind, go }: { kind: WidgetId; go: Go }) {
   if (kind === 'timers') return <TimerWidget onOpen={go} />;
-  if (kind === 'calendar') return <CalendarWidget onOpen={() => go('calendar')} />;
+  if (kind === 'calendar') return <CalendarWidget />;
   return <NotesWidget onOpen={() => go('notes')} />;
 }
 
@@ -88,7 +88,7 @@ function Launcher({ go, warm }: { go: Go; warm: (app: AppId) => void }) {
           {editing ? '完了' : '並べ替え'}
         </button>
       </div>
-      <ul className="launcher-grid" onPointerMove={pointerMove} onPointerUp={() => pointerEnd(true)}
+      <ul className="launcher-grid" data-editing={editing || undefined} onPointerMove={pointerMove} onPointerUp={() => pointerEnd(true)}
         onPointerCancel={() => pointerEnd(false)} onPointerLeave={(event) => {
           if (!pressTarget.current && event.pointerType === 'mouse') pointerEnd(false);
         }}>

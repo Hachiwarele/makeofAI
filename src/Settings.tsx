@@ -113,7 +113,7 @@ export default function Settings() {
               <ArrowUpFromLine size={17} />{reading ? '確認中…' : 'バックアップを復元'}
             </button>
           </div>
-          <input ref={chooser} type="file" accept=".json,application/json" className="visually-hidden" tabIndex={-1}
+          <input ref={chooser} type="file" accept=".json,application/json" aria-label="MONOのバックアップファイル" hidden
             onChange={(event) => { void verify(event.target.files?.[0]); event.target.value = ''; }} />
           {error && <p role="alert" className="inline-error">{error}</p>}
           {damagedWorkspace() && <button className="btn" type="button"

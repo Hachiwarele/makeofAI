@@ -156,7 +156,9 @@ async function notes(page) {
   await btn(page, 'ゴミ箱').click();
   await listing.click();
   await btn(page, 'メモを復元').click();
-  await page.locator('.notes-scopes').getByRole('button', { name: /すべて/u }).click();
+  const scopes = page.locator('.notes-scopes');
+  if (!(await scopes.isVisible())) await btn(page, 'メモ一覧に戻る').click();
+  await scopes.getByRole('button', { name: /すべて/u }).click();
   await listing.waitFor();
   const file = page.waitForEvent('download');
   await btn(page, 'すべてのメモを書き出す').click();

@@ -1,0 +1,6 @@
+.mono-cal-widget ul { list-style: none; padding: 0; margin: 0; }
+.mono-cal-widget { color: var(--muted, #a4a6a4); font-size: 12px; min-width: 0; }
+.mono-cal-widget p { margin: 0; }
+.mono-cal-widget li { display: flex; align-items: center; gap: 9px; min-height: 32px; border-bottom: 1px solid var(--line, #353637); }
+.mono-cal-widget-title { flex: 1; min-width: 0; color: var(--text, #eae9e2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mono-cal-widget time { font-family: var(--font-mono, monospace); white-space: nowrap; }

@@ -1,6 +1,6 @@
-import { ArrowUpRight, FileText, Pin } from 'lucide-react';
+import { ArrowUpRight, FileText, Pin, Plus } from 'lucide-react';
 import { displayTitle } from './notebookModel';
-import { requestNotebookNote, useNotebook } from './notebookState';
+import { addNoteFromTool, requestNotebookNote, useNotebook } from './notebookState';
 import './notes-widget.css';
 
 export default function NotesWidget({ onOpen }: { onOpen: () => void }) {
@@ -15,8 +15,11 @@ export default function NotesWidget({ onOpen }: { onOpen: () => void }) {
             <ArrowUpRight size={15} aria-hidden="true" />
           </button>
         </li>)}</ul>
-      : <button type="button" className="notes-widget-empty" onClick={onOpen}>
-          <FileText size={17} aria-hidden="true" /> <span>メモ帳を開く</span><ArrowUpRight size={15} aria-hidden="true" />
+      : <button type="button" className="notes-widget-empty" onClick={() => {
+          const id = addNoteFromTool('', '');
+          if (id) { requestNotebookNote(id); onOpen(); }
+        }}>
+          <Plus size={17} aria-hidden="true" /> <span>新規メモ</span><ArrowUpRight size={15} aria-hidden="true" />
         </button>}
   </div>;
 }

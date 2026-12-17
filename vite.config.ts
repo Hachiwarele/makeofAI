@@ -6,8 +6,24 @@ import { resolve } from 'node:path';
 
 export default defineConfig({
   base: './',
+  preview: {
+    allowedHosts: process.env.CODEX_PREVIEW_HOST ? [process.env.CODEX_PREVIEW_HOST] : undefined,
+    headers: {
+      'Referrer-Policy': 'no-referrer',
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "frame-ancestors 'none'",
+    },
+  },
   plugins: [
     react(),
+    {
+      name: 'mono-dev-csp',
+      apply: 'serve',
+      transformIndexHtml: {
+        order: 'pre',
+        handler: (html) => html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, ''),
+      },
+    },
     {
       name: 'mono-offline',
       apply: 'build',

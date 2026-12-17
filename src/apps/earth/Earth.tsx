@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { LocateFixed, Minus, Plus } from 'lucide-react';
 import type { City } from '../world-model';
 import { wrapLongitude } from '../world-model';
-import { canvasGlobe, webglGlobe } from './globe-renderer';
+import { canvasGlobe } from './globe-renderer';
 import type { GlobeRenderer, ViewAngle } from './globe-renderer';
 
 const radians = Math.PI / 180;
@@ -51,6 +51,7 @@ export default function Earth({ city, solar }: { city?: City; solar: Coordinates
     if (!surface) return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let renderer: GlobeRenderer | undefined;
+    let disposed = false;
     let pointerAt = 0;
     let lastFrame = 0;
     let previousFallbackFrame = 0;
@@ -94,6 +95,7 @@ export default function Earth({ city, solar }: { city?: City; solar: Coordinates
       if (layout.current === 'canvas') return;
       renderer?.dispose();
       layout.current = 'canvas';
+      surface!.dataset.renderer = 'canvas';
       renderer = canvasGlobe(surface!, repaint);
       renderer.resize(sizes.width, sizes.height);
       repaint();
@@ -107,10 +109,30 @@ export default function Earth({ city, solar }: { city?: City; solar: Coordinates
       repaint();
     }
 
+    startFallback();
+    const canvas = document.createElement('canvas');
+    let context: WebGL2RenderingContext | null = null;
     try {
-      renderer = webglGlobe(surface, repaint, startFallback);
-      layout.current = 'webgl';
-    } catch { startFallback(); }
+      context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
+    } catch { /* the interactive canvas remains available */ }
+    if (context) {
+      const availableContext = context;
+      void import('./globe-webgl').then(({ webglGlobe }) => {
+        if (disposed) {
+          availableContext.getExtension('WEBGL_lose_context')?.loseContext();
+          return;
+        }
+        const gpu = webglGlobe(surface, canvas, availableContext, repaint, startFallback);
+        renderer?.dispose();
+        renderer = gpu;
+        layout.current = 'webgl';
+        surface.dataset.renderer = 'webgl';
+        resize();
+      }).catch(() => {
+        availableContext.getExtension('WEBGL_lose_context')?.loseContext();
+        canvas.remove();
+      });
+    }
     request.current = repaint;
     const observer = new ResizeObserver(resize);
     observer.observe(surface);
@@ -185,6 +207,7 @@ export default function Earth({ city, solar }: { city?: City; solar: Coordinates
     surface.addEventListener('lostpointercapture', pointerEnd);
     document.addEventListener('visibilitychange', visibility);
     return () => {
+      disposed = true;
       observer.disconnect();
       layout.current = '初期化';
       cancelAnimationFrame(frame.current);

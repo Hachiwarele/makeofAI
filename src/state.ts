@@ -1,6 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { defaultPreferences, isPreferences } from './config';
+import { STOPWATCH_KEY, TIMERS_KEY, validStopwatchData, validTimerData } from './apps/time-model';
 
 export const MAX_BACKUP_BYTES = 4 * 1024 * 1024;
 const backupKey = 'mono-workspace:v1:' + new URL(import.meta.env.BASE_URL, location.href).pathname
@@ -44,6 +45,8 @@ export function parseSnapshot(input: unknown): Snapshot | null {
     data[key] = value;
   }
   if (Object.hasOwn(data, prefsKey) && !isPreferences(data[prefsKey])) return null;
+  if (Object.hasOwn(data, TIMERS_KEY) && !validTimerData(data[TIMERS_KEY])) return null;
+  if (Object.hasOwn(data, STOPWATCH_KEY) && !validStopwatchData(data[STOPWATCH_KEY])) return null;
   return { format: 'mono-workspace', version: 1, revision: record.revision!, data };
 }
 
