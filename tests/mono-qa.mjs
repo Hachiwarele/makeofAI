@@ -525,6 +525,13 @@ async function offline() {
   const page = await context.newPage();
   try {
     await route(page, 'home', url);
+    const manifestLink = await page.locator('link[rel="manifest"]').getAttribute('href');
+    const manifestUrl = new URL(manifestLink, url);
+    assert.equal(manifestUrl.pathname, '/makeofAI/mono.webmanifest');
+    const metadata = await (await page.request.get(manifestUrl.href)).json();
+    assert.equal(new URL(metadata.start_url, manifestUrl).pathname, '/makeofAI/');
+    assert.equal(new URL(metadata.scope, manifestUrl).pathname, '/makeofAI/');
+
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 15000 });
     const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope);
     assert.equal(scope, url.href);
