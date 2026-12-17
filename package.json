@@ -10,6 +10,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "start": "vite preview",
+    "prepare:pages": "npm run build && node scripts/prepare-pages.mjs",
     "test": "node --test --test-isolation=none tests/mono-*.test.mjs",
     "test:browser": "node tests/mono-qa.mjs"
   },

@@ -26,7 +26,7 @@ npm ci
 npm run dev
 ```
 
-本番に近い構成で確認する場合は、ビルド後にプレビューします。
+開発用HTMLは `mono.source.html` です。本番に近い構成で確認する場合は、ビルド後にプレビューします。
 
 ```sh
 npm run build
@@ -41,7 +41,7 @@ React・TypeScript・Vite を基盤に、SVG の計器、Three.js と GLSL の�
 
 予定やメモは配信元とパス単位でブラウザに保存し、IndexedDB にも記録します。「設定」のバックアップで JSON を書き出し、別端末で復元できます。復元は現在のワークスペースを置き換えます。ブラウザのデータ消去や保存領域の整理に備えて、バックアップを保管できます。
 
-`npm run build` で作成された `dist/` の中身を HTTPS の静的ホストに配置します。相対パスと Service Worker のスコープにより、GitHub Pages のようなサブパス配信にも対応します。GitHub Pages でブランチ配信する場合は、配信用ブランチのルートに `dist/` の中身と空の `.nojekyll` を配置します。無料枠と付与ドメインでアプリの運用費は月額0円です。[GitHub Pages の公開元の構成](https://docs.github.com/ja/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+`npm run build` で作成された `dist/` の中身を HTTPS の静的ホストに配置します。相対パスと Service Worker のスコープにより、GitHub Pages のようなサブパス配信にも対応します。このリポジトリの GitHub Pages は `main` のルートを配信します。更新時は `npm run prepare:pages` でルートの公開ファイルを生成し、ソースと一緒にコミットします。無料枠と付与ドメインでアプリの運用費は月額0円です。[GitHub Pages の公開元の構成](https://docs.github.com/ja/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
 初回のオフラインキャッシュが作られた後はネット接続なしで使えます。iPhone では Safari の共有メニューでホーム画面に追加できます。更新時に古いタブが開いている場合は、すべて閉じて開き直すと新しいキャッシュへ切り替わります。バックグラウンドや画面ロック中の終了音はブラウザとOSに依存します。復帰時は終了予定時刻や経過時間から表示を補正します。
 
